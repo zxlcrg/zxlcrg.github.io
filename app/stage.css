@@ -1,0 +1,103 @@
+/* Hallmark · shape: one fixed stage of lights, eleven short scenes of words under it · genre: atmospheric · theme: custom · job: hire · idea: "the lights spell Leon's story a word at a time: his name, each title he has held, the seven platforms, AI and ML, the team he leads as a flock with one bird in front, his tools, and the @ of his inbox" · vibe: "night, gold and coral light, one word a screen"
+ * paper: oklch(13.5% 0.022 262) · accent: oklch(86% 0.12 82) · display: Clash Display · body: Satoshi · hero: his name in lights, one sentence beneath · nav: a name, an email, a rail of marks · footer: none, the last scene is the close · imagery: none, the lights are the picture · signature: a word in lights that breaks apart and becomes the next as you scroll, Engineer to Senior to Team Lead
+ * axes: dark/grotesk-heavy/warm · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V5 · weakest: S, the words are plain on purpose after a version that was too technical, so the specifics sit in the one line under each */
+
+/* each scene comes to rest at the top of the screen, like a slide */
+html { scroll-behavior: smooth; scroll-snap-type: y proximity; scroll-padding-top: 0; }
+.scene { scroll-snap-align: start; }
+body { color: var(--color-ink-2); font-size: 1.0625rem; }
+h1, h2 { font-weight: 600; color: var(--color-ink); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+a { color: var(--color-ink); }
+a:hover { color: var(--color-accent); }
+a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 2px; transition: none; }
+
+/* the stage itself: fixed, behind everything */
+.stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: var(--z-base); pointer-events: none; background: var(--color-paper); }
+/* the edges of the sky fall away into shadow */
+body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-base); pointer-events: none; background: radial-gradient(ellipse 78% 74% at 50% 42%, transparent 52%, color-mix(in oklab, var(--color-shade) 62%, transparent)); }
+main { position: relative; z-index: var(--z-raised); }
+
+/* top line */
+.bar { position: fixed; inset: 0 0 auto 0; z-index: var(--z-sticky-nav); display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); padding: var(--space-md) var(--gutter); pointer-events: none; }
+.bar > * { pointer-events: auto; }
+.bar__name { display: inline-flex; align-items: center; gap: var(--space-xs); font: 500 var(--text-md)/1 var(--font-body); text-decoration: none; white-space: nowrap; }
+/* the logo: an L of lights, in the page's own gold and coral */
+.mark { flex: none; }
+.mark__from { stop-color: var(--p-gold); }
+.mark__to { stop-color: var(--p-coral); }
+.mark__star { fill: var(--color-ink); }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 var(--space-lg); border-radius: var(--radius-pill); font: 700 var(--text-sm)/1 var(--font-body); text-decoration: none; white-space: nowrap; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
+.btn--primary { background: var(--color-accent); color: var(--color-accent-ink); }
+.btn--primary:hover { background: var(--color-ink); color: var(--color-accent-ink); }
+.btn--quiet { border: 1px solid var(--color-rule); color: var(--color-ink); background: color-mix(in oklab, var(--color-paper) 60%, transparent); }
+.btn--quiet:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.btn:active { transform: translateY(1px); }
+.btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-sm); }
+
+/* the rail: one mark per scene */
+.rail { position: fixed; right: calc(var(--gutter) / 2 - 12px); top: 50%; z-index: var(--z-sticky); display: grid; gap: var(--space-2xs); transform: translateY(-50%); }
+.rail a { position: relative; display: grid; place-items: center end; width: 24px; height: 22px; }
+.rail a::before { content: ""; width: 10px; height: 2px; background: var(--color-muted); transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); transform-origin: right center; }
+.rail a[data-on]::before { background: var(--color-accent); transform: scaleX(2.2); }
+.rail a:hover::before { background: var(--color-ink); }
+.rail span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the scene you are on is named beside its mark */
+.rail a[data-on] span { right: 34px; top: 50%; width: auto; height: auto; overflow: visible; clip-path: none; transform: translateY(-50%); font-size: var(--text-xs); font-weight: 500; color: var(--color-ink-2); }
+
+/* a scene: the lights above, a few words below */
+.scene { min-height: 100vh; min-height: 100svh; display: grid; align-content: end; justify-items: center; padding: 0 var(--gutter) clamp(2.5rem, 9vh, 5.5rem); }
+.scene__text { display: grid; gap: var(--space-sm); justify-items: center; text-align: center; width: min(40rem, 100%); }
+.scene h1, .scene h2 { font-size: clamp(1.75rem, 3.2vw, 2.75rem); max-width: 22ch; }
+.scene p { max-width: 46ch; color: var(--color-ink-2); text-wrap: balance; }
+.scene__when { font-size: var(--text-sm); font-weight: 700; color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.scene .actions { justify-content: center; }
+
+/* the seven platforms */
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs); margin: var(--space-xs) 0 0; padding: 0; list-style: none; }
+.chips a, .chips span, .chips button { display: inline-flex; align-items: center; min-height: 42px; padding: 0 var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--color-paper) 60%, transparent); font-size: var(--text-sm); font-weight: 500; text-decoration: none; transition: border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.chips a:hover, .chips button:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.chips button { color: var(--color-ink); cursor: pointer; font-family: var(--font-body); min-height: 38px; }
+.chips button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; transition: none; }
+.chips button:active { transform: translateY(1px); }
+.chips button:disabled { opacity: 0.45; cursor: not-allowed; }
+/* the two that are his own wear a dashed edge */
+.chips button.is-own { border-style: dashed; }
+/* the chosen project: filled, so it reads as the one the lights are spelling */
+.chips button[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); border-style: solid; color: var(--color-accent-ink); }
+
+/* what is said about the chosen project; the scene's heading steps aside for it */
+.projects { gap: var(--space-xs); }
+.projects.is-open h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.project { display: grid; gap: var(--space-2xs); justify-items: center; min-height: 4.6rem; align-content: start; }
+.project a { font-weight: 700; white-space: nowrap; }
+.scene .project__hint { font-size: var(--text-sm); color: var(--color-muted); }
+.chips span { color: var(--color-muted); }
+.chips + p { font-size: var(--text-sm); color: var(--color-muted); }
+
+/* a scene that opens to say more: a short list under the lights */
+.detail .btn { min-height: 40px; margin-top: var(--space-2xs); }
+.detail__body { display: grid; gap: var(--space-xs); justify-items: center; }
+.detail__list { display: grid; gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; max-width: 52ch; font-size: var(--text-sm); color: var(--color-ink-2); text-wrap: balance; }
+
+/* the last scene */
+.talk__mail { font: 600 clamp(1.25rem, 2.6vw, 2rem)/1.2 var(--font-display); color: var(--color-accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+.talk__mail:hover { color: var(--color-ink); }
+.scene .talk__note { max-width: none; font-size: var(--text-sm); color: var(--color-muted); }
+.talk__links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs) var(--space-lg); margin: var(--space-xs) 0 0; padding: 0; list-style: none; font-size: var(--text-sm); font-weight: 500; }
+
+@media (max-width: 60rem) {
+  .scene { padding-inline: var(--space-lg); padding-bottom: var(--space-2xl); }
+  .scene h1, .scene h2 { font-size: clamp(1.625rem, 6.6vw, 2.25rem); }
+  .rail { display: none; }
+  .chips button { min-height: 36px; padding-inline: var(--space-sm); }
+  .project { min-height: 7.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rail a::before, .btn, .chips a { transition: none; }
+}
