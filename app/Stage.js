@@ -30,11 +30,15 @@ const WORDS = {
   seven: ["7"],
   ai: ["AI + ML"],
   rebuilt: ["Rebuilt"],
-  tools: ["Angular", "TypeScript", "Laravel", "Node.js"],
+  // the languages he writes in, then the frameworks he builds with most
+  tools: ["JavaScript  TypeScript", "PHP  C#  C++", "Angular  Laravel  Node.js"],
   talk: ["@"],
 };
 // On a narrow screen a long word is set on two lines so it can be larger.
-const WORDS_NARROW = { lead: ["Team", "Lead"] };
+const WORDS_NARROW = {
+  lead: ["Team", "Lead"],
+  tools: ["JavaScript", "TypeScript", "PHP  C#  C++", "Angular", "Laravel", "Node.js"],
+};
 const DUST_EVERY = 7; // one light in seven stays behind as a faint star
 // The sky behind each scene: how strongly each of the six cloud colours
 // shows (0 to 1). Colours not named stay as a faint trace. As the page
@@ -81,7 +85,9 @@ function wordPoints(lines, width, height, font, want, r) {
   const g = c.getContext("2d", { willReadFrequently: true });
   if (!g) return [];
   const leading = lines.length > 1 ? 1.08 : 1;
-  let size = (height / (lines.length * leading)) * 1.12;
+  // One or two lines may overshoot the box a little (letters rarely fill
+  // their full height); a tall stack has to fit inside it exactly.
+  let size = (height / (lines.length * leading)) * (lines.length > 2 ? 0.98 : 1.12);
   g.font = `700 ${size}px ${font}`;
   const widest = Math.max(...lines.map((l) => g.measureText(l).width));
   if (widest > width) size *= width / widest;

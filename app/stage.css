@@ -83,6 +83,12 @@ main { position: relative; z-index: var(--z-raised); }
 .detail__body { display: grid; gap: var(--space-xs); justify-items: center; }
 .detail__list { display: grid; gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; max-width: 52ch; font-size: var(--text-sm); color: var(--color-ink-2); text-wrap: balance; }
 
+/* the tools: languages in lights, the rest as three short rows */
+.kit { display: grid; gap: var(--space-2xs); margin: 0; font-size: var(--text-sm); }
+.kit div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-xs); }
+.kit dt { font-weight: 700; color: var(--color-accent); }
+.kit dd { margin: 0; color: var(--color-ink-2); }
+
 /* the last scene */
 .talk__mail { font: 600 clamp(1.25rem, 2.6vw, 2rem)/1.2 var(--font-display); color: var(--color-accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
 .talk__mail:hover { color: var(--color-ink); }

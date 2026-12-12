@@ -112,11 +112,12 @@ export default function HomePage() {
 
         <section className="scene" id="tools" data-scene="tools" aria-labelledby="tools-h">
           <div className="scene__text">
-            <h2 id="tools-h">These are my everyday tools.</h2>
-            <p>
-              On MySQL, PostgreSQL and Redis, shipped with Docker to AWS. Plus React, Next.js,
-              Python, Kotlin and Flutter when the job asks.
-            </p>
+            <h2 id="tools-h">My languages and frameworks.</h2>
+            <dl className="kit">
+              <div><dt>More languages</dt><dd>Python, Kotlin</dd></div>
+              <div><dt>More frameworks</dt><dd>React, Next.js, .NET, Flutter</dd></div>
+              <div><dt>Data and cloud</dt><dd>MySQL, PostgreSQL, Redis, Docker, AWS</dd></div>
+            </dl>
           </div>
         </section>
 
