@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 // The stage: a few thousand points of light on one fixed canvas.
 // Each scene on the page names a shape. The lights spell a word ("Leon",
 // "Engineer", "Senior", "Team Lead", "7", "AI + ML", "Rebuilt", the tools, "@") or, for the team,
-// fly as a flock with one bird in front. As the page scrolls from one scene
+// fly as comets in formation with one in front. As the page scrolls from one scene
 // to the next, every light flies from its place in the first shape to its
 // place in the second, leaving a short trail. A click sends a ripple out.
 // On arrival the lights start scattered and gather into the first word.
@@ -15,8 +15,8 @@ import { useEffect, useRef } from "react";
 // in the "7" scene a chosen project's name (Projects.js), in the AI scene
 // "Forecast" (AiDetail.js). The word is dropped when the page scrolls on.
 // The stage is never quite still: a shine crosses each word now and then, a
-// few lights sparkle, seven satellites circle the "7", the flock rides the
-// air, the far stars slide past at their own depths, and one sometimes falls.
+// few lights sparkle, seven satellites circle the "7", the comets ride
+// a slow swell, the far stars slide past at their own depths, and one sometimes falls.
 // Behind it all the sky itself is alive: a field of distant stars turns
 // slowly about a pole and twinkles, a few vast clouds of colour drift and
 // breathe, and the near motes float by on their own.
@@ -185,8 +185,8 @@ function buildShapes(w, h, mobile, N, font, face) {
     ? { x: w * 0.06, y: h * 0.13, w: w * 0.88, h: h * 0.36 }
     : { x: w * 0.1, y: h * 0.15, w: w * 0.8, h: h * 0.5 };
   // p: where each light sits. b: how bright. kind: how it moves while the
-  // shape is held (0 still, 1 circling the centre, 2 a bird's body, 3 its
-  // tail). g: which bird. u: how far down the tail.
+  // shape is held (0 still, 1 circling the centre, 2 part of a comet, which
+  // rides a slow swell). g: which comet. u: unused now, kept for a trailing part.
   const make = () => ({
     p: new Float32Array(N * 2), b: new Float32Array(N),
     kind: new Uint8Array(N), g: new Uint8Array(N), u: new Float32Array(N),
@@ -288,43 +288,56 @@ function buildShapes(w, h, mobile, N, font, face) {
     }
   }
 
-  // the team: a flock in a V, one bird in front, eight behind (three of them
-  // faint, for a team of 5 to 8), each trailing a tail of light
+  // the team: comets flying in formation toward the upper right. Leon is
+  // the one in front, larger and brighter; eight follow in a V behind him,
+  // three of them faint, for a team of 5 to 8. Each has a small sharp head
+  // and a straight tail that widens and fades behind it, as a comet's does.
   {
     const r = seeded(43);
     const m = (shapes.team = make());
     const u = Math.min(stage.w / 1.7, stage.h / 1.05);
-    const cx = stage.x + stage.w / 2;
-    const tipY = stage.y + stage.h * 0.5 - u * 0.42;
-    const birds = [{ x: cx, y: tipY, size: 0.085, share: 0.22, glow: 1 }];
+    const cx = stage.x + stage.w / 2, cy = stage.y + stage.h / 2;
+    const heading = -0.12; // radians: to the right, climbing a little
+    const fx = Math.cos(heading), fy = Math.sin(heading); // forward
+    const sx = -fy, sy = fx; // sideways
+    const lead = { x: cx + u * 0.7, y: cy - u * 0.14 };
+    const comets = [{ x: lead.x, y: lead.y, head: 0.036, tail: 0.42, share: 0.26, glow: 1 }];
     for (let k = 1; k <= 4; k++) {
       for (const side of [-1, 1]) {
-        const faint = (k === 4) || (k === 3 && side === 1);
-        birds.push({ x: cx + side * k * u * 0.19, y: tipY + k * u * 0.2, size: 0.052, share: faint ? 0.045 : 0.129, glow: faint ? 0.3 : 0.85 });
+        const faint = k === 4 || (k === 3 && side === 1);
+        comets.push({
+          // each row sits well behind the last, so no tail runs into the next head
+          x: lead.x - fx * k * u * 0.3 + sx * side * k * u * 0.112,
+          y: lead.y - fy * k * u * 0.3 + sy * side * k * u * 0.112,
+          head: 0.022, tail: 0.24,
+          share: faint ? 0.04 : 0.124,
+          glow: faint ? 0.32 : 0.85,
+        });
       }
     }
-    const total = birds.reduce((n, b) => n + b.share, 0);
+    const total = comets.reduce((n, c) => n + c.share, 0);
     for (let i = 0; i < N; i++) {
       if (isDust(i)) { settle(m, i); continue; }
-      let pick = r() * total, bird = birds[0], which = 0;
-      for (let q = 0; q < birds.length; q++) { bird = birds[q]; which = q; if ((pick -= bird.share) <= 0) break; }
-      const rad = u * bird.size;
+      let pick = r() * total, comet = comets[0], which = 0;
+      for (let q = 0; q < comets.length; q++) { comet = comets[q]; which = q; if ((pick -= comet.share) <= 0) break; }
+      const rad = u * comet.head;
       m.g[i] = which;
-      if (r() < 0.62) {
+      m.kind[i] = 2;
+      if (r() < 0.3) {
+        // the head: small and dense
         const d = rad * Math.sqrt(r());
         const a = r() * Math.PI * 2;
-        m.p[i * 2] = bird.x + Math.cos(a) * d;
-        m.p[i * 2 + 1] = bird.y + Math.sin(a) * d;
-        m.b[i] = bird.glow * (0.7 + r() * 0.3);
-        m.kind[i] = 2;
+        m.p[i * 2] = comet.x + Math.cos(a) * d;
+        m.p[i * 2 + 1] = comet.y + Math.sin(a) * d;
+        m.b[i] = comet.glow * (0.8 + r() * 0.2);
       } else {
-        // the tail streams back and thins out
-        const t = Math.pow(r(), 1.6);
-        m.p[i * 2] = bird.x + bell(r) * rad * 0.42 * (1 - t * 0.7);
-        m.p[i * 2 + 1] = bird.y + rad * 0.6 + t * u * 0.34;
-        m.b[i] = bird.glow * (0.6 - t * 0.45);
-        m.kind[i] = 3;
-        m.u[i] = t;
+        // the tail: straight back from the head, widening and thinning out
+        const t = Math.pow(r(), 1.5);
+        const back = t * u * comet.tail;
+        const wide = bell(r) * rad * (0.5 + t * 1.9);
+        m.p[i * 2] = comet.x - fx * back + sx * wide;
+        m.p[i * 2 + 1] = comet.y - fy * back + sy * wide;
+        m.b[i] = comet.glow * (0.72 - t * 0.58);
       }
     }
   }
@@ -602,7 +615,7 @@ export default function Stage() {
       const wave = !quiet && age < 1.4 ? Math.pow(1 - age / 1.4, 2) : 0;
       const front = age * (mobile ? 520 : 760);
       // How the held shapes move: the turn of anything circling, the bob and
-      // sway of the flock, and where the shine is on its way across the word.
+      // sway of the team, and where the shine is on its way across the word.
       const turnA = time * A.spin, turnB = time * B.spin;
       const cosA = Math.cos(turnA), sinA = Math.sin(turnA), cosB = Math.cos(turnB), sinB = Math.sin(turnB);
       const bob = mobile ? 3 : 5, sway = mobile ? 5 : 9;
